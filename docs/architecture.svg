@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="711" height="1581" viewBox="0 0 711 1581" role="img" aria-labelledby="title description">
+  <title id="title">Backend manifests vs. tool discovery · Architecture and data flow</title>
+  <desc id="description">list_tables() → describe_table() x6 (one turn each). describe_table() x6 (one turn each) → list_buckets(). list_buckets() → list_functions(). list_functions() → auth not queryable: agent guesses. auth not queryable: agent guesses → code attempt 1 (wrong auth). code attempt 1 (wrong auth) → runtime error (unstructured trace). runtime error (unstructured trace) → manual intervention: developer pastes auth. manual intervention: developer pastes auth → code attempt 2 (retry succeeds). get_manifest() (~500 tokens, incl. auth) → code attempt 1 (correct). code attempt 1 (correct) → exit code 0 (mapped via manifest). Strategy A: incremental discovery → ConversationLedger total_tokens_sent (every turn re-sends system + full history). Strategy B: upfront manifest → ConversationLedger total_tokens_sent (only 3 short turns). ConversationLedger total_tokens_sent → comparison report (tokens, turns, retries, ratio).</desc>
+  <style>
+    svg{--bg:#f8fafc;--outline:#c8d7e6;--surface:#fff;--ink:#102947;--soft:#38516c;--border:#a4b9cf;--inverted:#fff;--slate:#526e8a;--cluster:#eef3f9;--tile:#fff}
+    .blue{color:#255cbd}.green{color:#007569}.violet{color:#6747b3}.amber{color:#aa4d11}.red{color:#af3947}.ink{color:var(--ink)}.gray{color:var(--slate)}
+    .page{fill:var(--bg);stroke:var(--outline);stroke-width:1.8}.panel{fill:var(--cluster);stroke:var(--border);stroke-width:1.5;stroke-dasharray:6 5}
+    .node{fill:var(--surface);stroke:currentColor;stroke-opacity:.62;stroke-width:1.8}
+    text{font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;text-anchor:middle;font-size:18px;font-weight:600;fill:var(--ink)}
+    .sub{font-size:17px;font-weight:400;fill:var(--soft)}.head{font-size:17px;fill:var(--soft)}.badge{font-size:16px;fill:currentColor}
+    .edge,.glyph{stroke:currentColor;stroke-width:2.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .dash{stroke-dasharray:7 6}.edge-bg{stroke:var(--bg);stroke-width:6;fill:none}.arrow{fill:currentColor;stroke:currentColor;stroke-width:1;stroke-linejoin:round}
+    .well{fill:currentColor;fill-opacity:.10}.pill{fill:var(--tile);stroke:currentColor;stroke-opacity:.36;stroke-width:1.2}
+    .ink .node{fill:var(--ink);stroke:var(--ink)}.ink text{fill:var(--inverted)}.ink use{color:var(--inverted)}.ink .well{fill:var(--inverted);fill-opacity:.15}
+    @media(prefers-color-scheme:dark){
+      svg{--bg:#0e1928;--outline:#344862;--surface:#1a2b41;--ink:#e2efff;--soft:#c4d4e9;--border:#526b88;--inverted:#10213a;--slate:#a3bad2;--cluster:#132235;--tile:#14243a}
+      .blue{color:#94baff}.green{color:#64dfc6}.violet{color:#c4adff}.amber{color:#ffbc7f}.red{color:#ff9eac}
+    }
+  </style>
+  <defs>
+    <g id="i-bars" class="glyph"><path d="M7 5v36h36M15 32v-9m11 9V9m11 23V17" stroke-width="4"/></g>
+    <g id="i-check" class="glyph"><circle cx="24" cy="24" r="20"/><path d="m14 24 7 7 14-15"/></g>
+    <g id="i-code" class="glyph"><path d="M14 12 3 24l11 12m20-24 11 12-11 12M29 6 19 42"/></g>
+    <g id="i-db" class="glyph"><ellipse cx="24" cy="10" rx="17" ry="6"/><path d="M7 10v28c0 8 34 8 34 0V10M7 24c0 8 34 8 34 0"/></g>
+    <g id="i-doc" class="glyph"><path d="M10 4h19l9 9v31H10zM28 4v11h10M16 22h15M16 29h15M16 36h9"/></g>
+    <g id="i-grid" class="glyph"><rect x="5" y="5" width="38" height="38" rx="5"/><path d="M5 17h38M5 30h38M18 5v38m13-38v38"/></g>
+    <g id="i-key" class="glyph"><circle cx="15" cy="17" r="11"/><path d="m23 25 19 19m-7-7 6-6m-1 11 5-5M12 14l2-2"/></g>
+    <g id="i-list" class="glyph"><path d="m4 10 4 4 7-8m5 4h24M4 24l4 4 7-8m5 4h24M4 38l4 4 7-8m5 4h24"/></g>
+    <g id="i-loop" class="glyph"><path d="M5 20a19 19 0 0 1 35-7l2 4m0-12v12H30m13 11a19 19 0 0 1-35 7l-2-4m0 12V31h12"/></g>
+    <g id="i-scale" class="glyph"><path d="M24 5v36m-10 1h20M6 12h36M10 12 2 29q8 10 16 0Zm28 0-8 17q8 10 16 0ZM2 29h16m12 0h16"/></g>
+  </defs>
+  <rect x="1" y="1" width="709" height="1579" rx="22" class="page"/>
+  <g transform="translate(26 26)">
+    <rect class="panel" x="8" y="8" width="323" height="1188" rx="17"/>
+    <rect class="panel" x="339" y="768.99" width="312" height="427.01" rx="17"/>
+    <g class="gray"><path d="M177,138.2 C177,148.26 177,159.54 177,170.5" class="edge-bg"/><path d="M177,138.2 C177,148.26 177,159.54 177,170.5" class="edge"/><polygon class="arrow" points="180.61,170.34 177,180.64 173.4,170.34"/></g>
+    <g class="gray"><path d="M177,261.33 C177,271.54 177,282.74 177,293.43" class="edge-bg"/><path d="M177,261.33 C177,271.54 177,282.74 177,293.43" class="edge"/><polygon class="arrow" points="180.61,293.33 177,303.63 173.4,293.33"/></g>
+    <g class="gray"><path d="M177,376.28 C177,386.42 177,397.77 177,408.65" class="edge-bg"/><path d="M177,376.28 C177,386.42 177,397.77 177,408.65" class="edge"/><polygon class="arrow" points="180.61,408.31 177,418.61 173.4,408.31"/></g>
+    <g class="gray"><path d="M177,491.2 C177,501.25 177,512.54 177,523.49" class="edge-bg"/><path d="M177,491.2 C177,501.25 177,512.54 177,523.49" class="edge"/><polygon class="arrow" points="180.61,523.33 177,533.63 173.4,523.33"/></g>
+    <g class="gray"><path d="M177,614.28 C177,624.51 177,635.79 177,646.67" class="edge-bg"/><path d="M177,614.28 C177,624.51 177,635.79 177,646.67" class="edge"/><polygon class="arrow" points="180.61,646.38 177,656.68 173.4,646.38"/></g>
+    <g class="gray"><path d="M177,737.18 C177,763.45 177,798.99 177,827.98" class="edge-bg"/><path d="M177,737.18 C177,763.45 177,798.99 177,827.98" class="edge"/><polygon class="arrow" points="180.61,827.8 177,838.1 173.4,827.8"/></g>
+    <g class="gray"><path d="M177,918.75 C177,932.3 177,947.86 177,962.43" class="edge-bg"/><path d="M177,918.75 C177,932.3 177,947.86 177,962.43" class="edge"/><polygon class="arrow" points="180.61,962.32 177,972.62 173.4,962.32"/></g>
+    <g class="gray"><path d="M183.47,1053.28 C185.25,1063.52 187.21,1074.8 189.09,1085.68" class="edge-bg"/><path d="M183.47,1053.28 C185.25,1063.52 187.21,1074.8 189.09,1085.68" class="edge"/><polygon class="arrow" points="192.63,1084.98 190.84,1095.74 185.53,1086.21"/></g>
+    <g class="gray"><path d="M495,930.45 C495,940.99 495,952.16 495,962.79" class="edge-bg"/><path d="M495,930.45 C495,940.99 495,952.16 495,962.79" class="edge"/><polygon class="arrow" points="498.61,962.59 495,972.89 491.4,962.59"/></g>
+    <g class="gray"><path d="M495,1053.28 C495,1063.52 495,1074.8 495,1085.68" class="edge-bg"/><path d="M495,1053.28 C495,1063.52 495,1074.8 495,1085.68" class="edge"/><polygon class="arrow" points="498.61,1085.38 495,1095.68 491.4,1085.38"/></g>
+    <g class="gray"><path d="M205.93,1195.99 C212.3,1224.85 223.7,1258.96 244,1284 248.11,1289.07 252.78,1293.79 257.8,1298.17" class="edge-bg"/><path d="M205.93,1195.99 C212.3,1224.85 223.7,1258.96 244,1284 248.11,1289.07 252.78,1293.79 257.8,1298.17" class="edge"/><polygon class="arrow" points="259.62,1295.02 265.46,1304.24 255.15,1300.67"/></g>
+    <g class="gray"><path d="M477.11,1195.99 C466.39,1224.35 450.77,1258.02 430,1284 426.34,1288.57 422.26,1292.99 417.92,1297.2" class="edge-bg"/><path d="M477.11,1195.99 C466.39,1224.35 450.77,1258.02 430,1284 426.34,1288.57 422.26,1292.99 417.92,1297.2" class="edge"/><polygon class="arrow" points="420.43,1299.8 410.36,1304.01 415.6,1294.44"/></g>
+    <g class="gray"><path d="M350,1383.26 C350,1393.38 350,1404.62 350,1415.73" class="edge-bg"/><path d="M350,1383.26 C350,1393.38 350,1404.62 350,1415.73" class="edge"/><polygon class="arrow" points="353.61,1415.41 350,1425.71 346.4,1415.41"/></g>
+    <rect fill="var(--cluster)" x="16" y="12" width="307" height="34" rx="8"/><text x="169.5" y="34.6" class="head">Strategy A: incremental discovery</text>
+    <rect fill="var(--cluster)" x="363" y="772.99" width="264" height="34" rx="8"/><text x="495" y="795.59" class="head">Strategy B: upfront manifest</text>
+    <g class="ink"><rect class="node" x="90" y="70" width="174" height="68" rx="14"/><circle class="well" cx="121" cy="104" r="20"/><use xlink:href="#i-doc" transform="translate(107.8,90.8) scale(.55)"/><text x="198" y="110" class="main">list_tables()</text></g>
+    <g class="green"><rect class="node" x="57.5" y="185" width="239" height="76" rx="14"/><circle class="well" cx="88.5" cy="223" r="20"/><use xlink:href="#i-grid" transform="translate(75.3,209.8) scale(.55)"/><text x="198" y="217.5" class="main">describe_table() x6</text><text x="198" y="240.5" class="sub">(one turn each)</text></g>
+    <g class="blue"><rect class="node" x="82.5" y="308" width="189" height="68" rx="14"/><circle class="well" cx="113.5" cy="342" r="20"/><use xlink:href="#i-list" transform="translate(100.3,328.8) scale(.55)"/><text x="198" y="348" class="main">list_buckets()</text></g>
+    <g class="blue"><rect class="node" x="75.5" y="423" width="203" height="68" rx="14"/><circle class="well" cx="106.5" cy="457" r="20"/><use xlink:href="#i-code" transform="translate(93.3,443.8) scale(.55)"/><text x="198" y="463" class="main">list_functions()</text></g>
+    <g class="violet"><rect class="node" x="54" y="537.99" width="246" height="76" rx="14"/><circle class="well" cx="85" cy="575.99" r="20"/><use xlink:href="#i-key" transform="translate(71.8,562.79) scale(.55)"/><text x="198" y="570.49" class="main">auth not queryable:</text><text x="198" y="593.49" class="sub">agent guesses</text></g>
+    <g class="violet"><rect class="node" x="74" y="660.99" width="206" height="76" rx="14"/><circle class="well" cx="105" cy="698.99" r="20"/><use xlink:href="#i-key" transform="translate(91.8,685.79) scale(.55)"/><text x="198" y="693.49" class="main">code attempt 1</text><text x="198" y="716.49" class="sub">(wrong auth)</text></g>
+    <g class="green"><rect class="node" x="52.5" y="842.49" width="249" height="76" rx="14"/><circle class="well" cx="83.5" cy="880.49" r="20"/><use xlink:href="#i-bars" transform="translate(70.3,867.29) scale(.55)"/><text x="198" y="874.99" class="main">runtime error</text><text x="198" y="897.99" class="sub">(unstructured trace)</text></g>
+    <g class="violet"><rect class="node" x="43" y="976.99" width="268" height="76" rx="14"/><circle class="well" cx="74" cy="1014.99" r="20"/><use xlink:href="#i-key" transform="translate(60.8,1001.79) scale(.55)"/><text x="198" y="1009.49" class="main">manual intervention:</text><text x="198" y="1032.49" class="sub">developer pastes auth</text></g>
+    <g class="violet"><rect class="node" x="91.5" y="1100" width="213" height="76" rx="14"/><circle class="well" cx="122.5" cy="1138" r="20"/><use xlink:href="#i-loop" transform="translate(109.3,1124.8) scale(.55)"/><text x="219" y="1132.5" class="main">code attempt 2</text><text x="219" y="1155.5" class="sub">(retry succeeds)</text></g>
+    <g class="ink"><rect class="node" x="377" y="830.99" width="236" height="99" rx="14"/><circle class="well" cx="408" cy="880.49" r="20"/><use xlink:href="#i-doc" transform="translate(394.8,867.29) scale(.55)"/><text x="516" y="863.49" class="main">get_manifest()</text><text x="516" y="886.49" class="sub">(~500 tokens, incl.</text><text x="516" y="909.49" class="sub">auth)</text></g>
+    <g class="green"><rect class="node" x="392" y="976.99" width="206" height="76" rx="14"/><circle class="well" cx="423" cy="1014.99" r="20"/><use xlink:href="#i-scale" transform="translate(409.8,1001.79) scale(.55)"/><text x="516" y="1009.49" class="main">code attempt 1</text><text x="516" y="1032.49" class="sub">(correct)</text></g>
+    <g class="green"><rect class="node" x="359.5" y="1100" width="271" height="76" rx="14"/><circle class="well" cx="390.5" cy="1138" r="20"/><use xlink:href="#i-check" transform="translate(377.3,1124.8) scale(.55)"/><text x="516" y="1132.5" class="main">exit code 0</text><text x="516" y="1155.5" class="sub">(mapped via manifest)</text></g>
+    <g class="green"><rect class="node" x="224.5" y="1307" width="251" height="76" rx="14"/><circle class="well" cx="255.5" cy="1345" r="20"/><use xlink:href="#i-db" transform="translate(242.3,1331.8) scale(.55)"/><text x="371" y="1339.5" class="main">ConversationLedger</text><text x="371" y="1362.5" class="sub">total_tokens_sent</text></g>
+    <g class="violet"><rect class="node" x="218" y="1430" width="264" height="99" rx="14"/><circle class="well" cx="249" cy="1479.5" r="20"/><use xlink:href="#i-scale" transform="translate(235.8,1466.3) scale(.55)"/><text x="371" y="1462.5" class="main">comparison report</text><text x="371" y="1485.5" class="sub">(tokens, turns, retries,</text><text x="371" y="1508.5" class="sub">ratio)</text></g>
+    <g class="gray"><rect class="pill" x="248" y="1208" width="172" height="72" rx="10"/><text x="334" y="1228.6" class="badge">every turn re-sends</text><text x="334" y="1249.6" class="badge">system + full</text><text x="334" y="1270.6" class="badge">history</text></g>
+    <g class="gray"><rect class="pill" x="477.46" y="1229" width="158" height="30" rx="10"/><text x="556.46" y="1249.6" class="badge">only 3 short turns</text></g>
+  </g>
+</svg>
